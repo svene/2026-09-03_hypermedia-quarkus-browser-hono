@@ -1,0 +1,8 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="hypermedia-quarkus-browser-hono_dev" type="QuarkusRunConfiguration" factoryName="QuarkusRunConfiguration">
+    <module name="hypermedia-quarkus-browser-hono" />
+    <option name="profile" />
+    <option name="programParameters" />
+    <method v="2" />
+  </configuration>
+</component>
