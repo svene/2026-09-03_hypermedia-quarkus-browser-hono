@@ -1,5 +1,12 @@
 # Architecture: Quarkus + browser-side hono/html Hypermedia demo
 
+> **Note:** the general rules described here now live in
+> [svene/2026-12-06_tta](https://github.com/svene/2026-12-06_tta):
+> [HTTP with JSON view models](https://github.com/svene/2026-12-06_tta/blob/main/docs/technologies/http-json-vm/README.md) and [with Quarkus](https://github.com/svene/2026-12-06_tta/blob/main/docs/technologies/http-json-vm/quarkus.md) (wire, request pipeline,
+> first paint, Java → TS generation, actions), and
+> [htmx + Hono](https://github.com/svene/2026-12-06_tta/blob/main/docs/techniques/htmx-hono/README.md) and [with Quarkus](https://github.com/svene/2026-12-06_tta/blob/main/docs/techniques/htmx-hono/quarkus.md) (the `hono` extension, templates, the bundle,
+> dev reload). This file describes the person-list demo and is kept for existing links.
+
 ## Overview
 
 A **Hypermedia-Driven Application**: the browser swaps in HTML fragments with htmx — no SPA,

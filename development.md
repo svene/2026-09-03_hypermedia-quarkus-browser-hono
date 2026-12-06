@@ -1,5 +1,11 @@
 # Information for Developers
 
+> **Note:** the general rules described here now live in
+> [svene/2026-12-06_tta](https://github.com/svene/2026-12-06_tta):
+> [HTTP with JSON view models with Quarkus](https://github.com/svene/2026-12-06_tta/blob/main/docs/technologies/http-json-vm/quarkus.md) (Java → TS generation, component routes vs actions),
+> [htmx + Hono with Quarkus](https://github.com/svene/2026-12-06_tta/blob/main/docs/techniques/htmx-hono/quarkus.md) (browser bundle, live reload) and
+> [End-to-end testing](https://github.com/svene/2026-12-06_tta/blob/main/docs/techniques/e2e-testing/README.md). This file describes the person-list demo and is kept for existing links.
+
 currently this is WIP. More notes written down than real documentation
 
 ## Internal architecture notes
@@ -205,6 +211,8 @@ Browsers HTTP-cache `hx-hono.js` aggressively — the SSE reload picks up the re
 manual refresh may need a hard reload (Ctrl+Shift+R).
 
 ### End-to-end tests
+
+General rules: [End-to-end testing](https://github.com/svene/2026-12-06_tta/blob/main/docs/techniques/e2e-testing/README.md) in tta.
 
 - `playwright/` is a separate npm project (own `package.json`/`node_modules`, not the frontend one at
   the repo root) containing a Playwright test suite (`playwright/tests/main.spec.ts`).

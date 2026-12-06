@@ -8,6 +8,12 @@ runs the matching template client-side to produce the fragment htmx swaps in. Fi
 
 See `architecture.md` and `development.md` for details.
 
+> **This repo is a demo.** The rules and background for this approach now live in
+> [svene/2026-12-06_tta](https://github.com/svene/2026-12-06_tta):
+> [HTTP with JSON view models](https://github.com/svene/2026-12-06_tta/blob/main/docs/technologies/http-json-vm/README.md) (the `{route, vm}` wire, [with Quarkus](https://github.com/svene/2026-12-06_tta/blob/main/docs/technologies/http-json-vm/quarkus.md)),
+> [htmx + Hono](https://github.com/svene/2026-12-06_tta/blob/main/docs/techniques/htmx-hono/README.md) (the browser side) and
+> [End-to-end testing](https://github.com/svene/2026-12-06_tta/blob/main/docs/techniques/e2e-testing/README.md). This repo stays as the person-list demo, an illustration of them.
+
 This project uses Quarkus, the Supersonic Subatomic Java Framework.
 
 If you want to learn more about Quarkus, please visit its website: <https://quarkus.io/>.
