@@ -36,7 +36,7 @@ on the result yields the HTML. There is no `hono/jsx`, no `renderToString`, no v
 project-root/
 ├── pom.xml                    # Quarkus 3.32.4 (plain JDK 21), typescript-generator, gmavenplus
 ├── package.json               # esbuild + hono (only)
-├── tsconfig.json              # { "strict": true }  — no jsx settings
+├── tsconfig.json              # strict, moduleResolution "bundler" (Hono 5)  — no jsx settings
 ├── watch.ts                   # Bun watcher: re-bundles hx-hono.js on any .ts change under src/main/java
 ├── src/main/java/dev/svenehrke/demo/
 │   ├── core/

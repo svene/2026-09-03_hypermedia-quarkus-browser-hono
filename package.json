@@ -8,7 +8,7 @@
     "watch": "npx bun watch.ts"
   },
   "dependencies": {
-    "hono": "^4.13.5"
+    "hono": "5.0.1"
   },
   "devDependencies": {
     "@types/bun": "^1.3.9",
