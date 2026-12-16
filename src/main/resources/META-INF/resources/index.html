@@ -34,6 +34,9 @@
 	</div>
 </section>
 
+<!-- shown by the `hono` and `form-problems` extensions; outside #app, so no swap removes it -->
+<div id="error-banner" class="notification is-danger" role="alert" hidden></div>
+
 <div id="app" hx-get="/uiroute/Page" hx-trigger="load" hx-target="#app" hx-swap="innerHTML"></div>
 </body>
 </html>

@@ -248,6 +248,87 @@ test('saving an edit updates the row in the table', async ({ page }) => {
   await page.waitForResponse(resp => isDetailsRowUrl(resp.url()));
 });
 
+// Opens the edit form of the first person and returns its row.
+async function openEditForm(page: Page) {
+  await gotoApp(page);
+  await page.locator('table tbody tr').first().click();
+  await page.locator('table tbody tr').nth(1).locator('.card').click();
+  const editRow = page.locator('table tbody tr').nth(1);
+  await expect(editRow.locator('input[name="firstName"]')).toBeVisible();
+  return editRow;
+}
+
+// The demo's server answers no problem details yet, so these tests stub the response.
+const problem = (status: number, body: object) => ({
+  status,
+  contentType: 'application/problem+json',
+  body: JSON.stringify({ status, ...body }),
+});
+
+test('problem details are not swapped but shown in the error banner', async ({ page }) => {
+  await gotoApp(page);
+  const rowCount = await page.locator('table tbody tr').count();
+  const banner = page.locator('#error-banner');
+  await expect(banner).toBeHidden();
+
+  await page.route('**/uiroute/PersonTable*', route =>
+    route.fulfill(problem(404, { type: 'about:blank', title: 'Not Found' })));
+  await page.locator('input[name="search"]').fill('Jackie');
+  await expect(banner).toHaveText('Request failed (404). Please try again.');
+  await expect(page.locator('table tbody tr')).toHaveCount(rowCount);
+
+  // The next request of the same element succeeds and hides the banner
+  await page.unroute('**/uiroute/PersonTable*');
+  await page.locator('input[name="search"]').fill('');
+  await expect(banner).toBeHidden();
+});
+
+test('a 5xx is not swapped but shown in the error banner', async ({ page }) => {
+  await gotoApp(page);
+  const rowCount = await page.locator('table tbody tr').count();
+
+  await page.route('**/uiroute/PersonTable*', route =>
+    route.fulfill({ status: 500, contentType: 'text/html', body: '<p>error page</p>' }));
+  await page.locator('input[name="search"]').fill('Jackie');
+  await expect(page.locator('#error-banner')).toHaveText('Server error (500). Please try again.');
+  await expect(page.locator('table tbody tr')).toHaveCount(rowCount);
+});
+
+test('a form\'s problem details are shown at its field', async ({ page }) => {
+  const editRow = await openEditForm(page);
+  const firstName = editRow.locator('input[name="firstName"]');
+  let puts = 0;
+  await page.route('**/person/*', route => {
+    puts++;
+    return route.fulfill(problem(400, {
+      type: 'https://example.org/problems/invalid-input',
+      title: 'Invalid input',
+      errors: [
+        { detail: 'must not be "Nobody"', pointer: '#/firstName' },
+        { detail: 'the person is locked', pointer: '#' },
+      ],
+    }));
+  });
+
+  await firstName.fill('Nobody');
+  await editRow.locator('button', { hasText: 'Save' }).click();
+
+  // The field's own error is its validation message, the other one the form's text
+  await expect.poll(() => firstName.evaluate((e: HTMLInputElement) => e.validationMessage)).toBe('must not be "Nobody"');
+  await expect(firstName).toBeFocused();
+  await expect(firstName).toHaveValue('Nobody');
+  await expect(editRow.locator('[data-form-problems]')).toHaveText('the person is locked');
+  await expect(page.locator('#error-banner')).toBeHidden();
+
+  // The browser blocks the same value; an edit clears the message, and the next submit is sent
+  await editRow.locator('button', { hasText: 'Save' }).click();
+  expect(puts).toBe(1);
+  await firstName.fill('Somebody');
+  expect(await firstName.evaluate((e: HTMLInputElement) => e.validationMessage)).toBe('');
+  await editRow.locator('button', { hasText: 'Save' }).click();
+  await expect.poll(() => puts).toBe(2);
+});
+
 // Note: this test is destructive — it permanently deletes rows from the DB.
 // Run it last or against a fresh DB instance.
 test('bulk delete removes multiple selected rows', async ({ page }) => {
