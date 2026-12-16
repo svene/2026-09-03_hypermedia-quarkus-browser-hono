@@ -110,10 +110,14 @@ literal path before the `/{name}` template. The `uiroute()` switch's `default` b
 htmx 4 extension:
 
 ```ts
+import { registerFormProblemsExtension } from "./form-problems";
 import { render } from "./render";
 declare const htmx: any;
 
 htmx.registerExtension("hono", {
+  // A 5xx body is an error page, not a fragment: never swap it.
+  init: () => { htmx.config.noSwap = [...htmx.config.noSwap, "5xx"]; },
+
   // htmx 4 hard-codes `Accept: text/html`; the /uiroute/* endpoints only produce the
   // JSON envelope, so ask for JSON (HTML kept as a q=0.9 fallback for error pages / redirects).
   htmx_config_request: (_elt, detail) => {
@@ -122,15 +126,20 @@ htmx.registerExtension("hono", {
 
   // htmx 4's sanctioned place to rewrite the response body before the swap
   // (this is htmx 2's transformResponse).
-  htmx_after_request: (_elt, detail) => {
-    const ctx = detail.ctx;
-    const ct = ctx.response?.headers?.get?.("content-type") ?? "";
-    if (!ct.includes("application/json")) return;   // mutations, errors → leave alone
+  htmx_after_request: (elt, detail) => {
+    // 5xx → #error-banner; application/problem+json → ctx.swap = "none" (see Errors below)
+    // …
+    if (!contentType.includes("application/json")) return;   // mutations → leave alone
     if (!ctx.text) return;
-    const { route, vm } = JSON.parse(ctx.text);
-    ctx.text = render(route, vm);                    // hono html`…` runs here
+    const envelope = JSON.parse(ctx.text);
+    if (typeof envelope?.route !== "string") return;         // not an envelope
+    ctx.text = render(envelope.route, envelope.vm);          // hono html`…` runs here
   },
+
+  htmx_error: (elt) => { /* server unreachable, or a hook threw → #error-banner */ },
 });
+
+registerFormProblemsExtension();
 ```
 
 Notes:
@@ -146,6 +155,20 @@ Notes:
   `application/json` content-type, so the hook no-ops on them — the header-driven
   `HX-Trigger` / `HX-Redirect` choreography is untouched.
 - All components are synchronous (no async children), so `render()` returns a string synchronously.
+
+### Errors
+
+The rules are tta's: [The extension](https://github.com/svene/2026-12-06_tta/blob/main/docs/techniques/htmx-hono/README.md#the-extension)
+and [Form problems](https://github.com/svene/2026-12-06_tta/blob/main/docs/technologies/http-json-vm/validation.md#the-extension).
+
+- A `5xx` and an `application/problem+json` response (RFC 9457) are **never swapped**. `#error-banner` in
+  `index.html` shows a generic text until the failed element's next request succeeds.
+- **A form's problem details** are shown by the second extension, `form-problems.ts`: an error whose
+  pointer `#/x` names a field shows at that field through the browser's Constraint Validation API, the
+  rest goes into the form's `[data-form-problems]` element, else into `#error-banner`. It acts only when
+  the request comes from the `<form>` itself, so `personedit.ts` has `hx-put` on the form.
+- The server of this demo answers no problem details yet (it validates nothing), so the Playwright
+  tests stub those responses.
 
 ### `render.ts`
 
@@ -201,6 +224,7 @@ runtime global (htmx.js loads first); the extension references it via `declare c
 | File | Role |
 |---|---|
 | `hx-hono.ts` | esbuild entry — the `hono` htmx extension (above) |
+| `form-problems.ts` | the `form-problems` htmx extension: a form's problem details at its fields (above) |
 | `render.ts` | route-name + vm → HTML string; dispatches via `routes.ts` (above) |
 | `personpage.ts` | Page fragment: search `<input>` + `PersonTable` (no `<html>` wrapper) |
 | `persontable.ts` | `<div id="result-table">` — table + bulk-delete form |
